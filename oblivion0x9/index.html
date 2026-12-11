@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Vincenzo Cotugno · Oblivion0x9</title>
+<meta name="description" content="Vincenzo Cotugno (Oblivion0x9): studente di Cybersecurity all'Università Parthenope di Napoli. Sicurezza informatica, spazio, fisica e progetti interattivi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23cfd8ff' stroke-width='1.2' opacity='.6'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23000' stroke='%23cfd8ff' stroke-width='.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.13/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.13/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.13/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.0.13/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="locked">
+
+<!-- ================= INGRESSO ================= -->
+<div id="intro">
+  <canvas id="bhCanvas"></canvas>
+  <div class="intro-eqs" id="introEqs"></div>
+  <div class="intro-say" id="introSay"></div>
+  <div class="intro-hud" id="introHud" hidden>
+    <div>DISTANZA<b id="ihR">—</b></div>
+    <div class="r">PER CHI TI GUARDA DA FUORI<b id="ihO">—</b></div>
+  </div>
+  <button class="skip" id="skipBtn" hidden>salta ›</button>
+  <div class="cursor-end" id="cursorEnd"><span id="endTxt"></span><i>_</i></div>
+
+  <div class="gate" id="gate">
+    <p class="gate-warn">punto di non ritorno</p>
+    <h1>OBLIVION<span>0x9</span></h1>
+    <p class="gate-txt">Qui non c’è luce.<br>C’è solo quello che la luce<br><em>non riesce a nascondere.</em></p>
+    <button id="enterBtn" class="enter">Entra</button>
+    <button id="enterSilent" class="quiet">entra senza audio</button>
+    <button id="directBtn" class="quiet direct">vai subito al portfolio →</button>
+    <p class="gate-hint">cuffie · luce spenta · <span class="touch-only">inclina il telefono per guardarti attorno</span><span class="mouse-only">muovi il mouse per guardarti attorno</span></p>
+  </div>
+</div>
+<button class="mute" id="muteBtn" hidden aria-label="Audio">♪</button>
+<div id="eqBg" aria-hidden="true"></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <a href="#chi" class="brand" data-go="#chi"><span class="brand-ring"></span>OBLIVION0x9</a>
+  <nav class="nav-links">
+    <a href="#chi" data-go="#chi">chi sono</a>
+    <a href="#progetti" data-go="#progetti">progetti</a>
+    <a href="#lab" data-go="#lab">laboratori</a>
+    <a href="#quarta" data-go="#quarta">4D</a>
+    <a href="#contatti" data-go="#contatti">contatti</a>
+  </nav>
+  <span class="nav-stato" id="navStato"><i></i><b></b></span>
+</header>
+
+<main>
+
+<!-- ================= 01 CHI SONO ================= -->
+<section id="chi" class="sec">
+  <div class="wrap">
+    <p class="eyebrow reveal">01 · chi sono</p>
+    <h2 class="huge reveal">Vincenzo<br>Cotugno<span class="aka">aka Oblivion0x9</span></h2>
+    <div class="two">
+      <div class="reveal">
+        <p class="lead">Studio <b>Cybersecurity</b> all’Università Parthenope di Napoli, primo anno. Mi interessa capire come funzionano i sistemi fino in fondo — e <em>dove si rompono</em>.</p>
+        <p class="body">La mia passione sta dove la sicurezza informatica incontra lo spazio: astrofisica, aerospazio, satelliti. Per questo costruisco siti in cui la fisica si calcola davvero, nel browser, mentre li guardi. Sviluppatore web junior full-stack, studio ogni giorno per scendere sempre più in basso: dal sito al codice, dal codice alla memoria, dalla memoria alle istruzioni.</p>
+      </div>
+      <div class="skills-box reveal">
+        <canvas id="skillCanvas" aria-label="Costellazione delle competenze: trascina per ruotare, tocca una stella"></canvas>
+        <div class="skill-read" id="skillRead"><b>Tocca una stella</b><span>Ogni stella è una cosa che sto studiando.</span></div>
+      </div>
+    </div>
+
+    <p class="eyebrow sub reveal">cosa sto facendo</p>
+    <div class="cards4">
+      <article class="card reveal"><span class="k">0x1</span><h3>Basso livello</h3><p><b>C</b> (all’università), <b>C++</b> e <b>Assembly</b>. Capire come il codice diventa memoria, puntatori, registri e istruzioni.</p></article>
+      <article class="card reveal"><span class="k">0x2</span><h3>Web, front e back</h3><p>HTML, CSS, JavaScript, <b>PHP</b> e <b>database</b>. Dalle interfacce animate in WebGL al server che le serve.</p></article>
+      <article class="card reveal"><span class="k">0x3</span><h3>Reti e attacco</h3><p><b>Reti</b>, <b>pentesting</b>, macchine di <b>Hack The Box</b> e studio delle <b>vulnerabilità</b>: trovare la falla prima di chi la userebbe male.</p></article>
+      <article class="card reveal"><span class="k">0x4</span><h3>Crittografia quantistica</h3><p>Qubit, distribuzione quantistica delle chiavi e algoritmi che un giorno romperanno RSA. Più giù c’è un laboratorio per provarli.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 OBIETTIVI ================= -->
+<section id="obiettivi" class="sec">
+  <div class="wrap">
+    <p class="eyebrow reveal">02 · obiettivi</p>
+    <h2 class="big reveal">Dove voglio <em>arrivare.</em></h2>
+    <ol class="path">
+      <li class="reveal"><span class="when">adesso</span><h3>Basi solide</h3><p>C, reti, sistemi operativi, matematica. Ogni esercizio è un mattone: niente scorciatoie.</p></li>
+      <li class="reveal"><span class="when">prossimo passo</span><h3>Scendere sotto il codice</h3><p>Assembly, debugging e reverse engineering; macchine Hack The Box sempre più difficili; vulnerabilità reali studiate fino in fondo.</p></li>
+      <li class="reveal"><span class="when">l’obiettivo</span><h3>Sicurezza oltre l’atmosfera</h3><p>Lavorare dove la cybersecurity incontra lo spazio: proteggere satelliti, stazioni di terra e comunicazioni, e prepararle all’arrivo dei computer quantistici.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 03 STATO ================= -->
+<section id="stato" class="sec short">
+  <div class="wrap center">
+    <p class="eyebrow reveal">03 · stato</p>
+    <div class="stato reveal" id="statoBox">
+      <span class="pulse"><i></i></span>
+      <div><b id="statoTxt">—</b><small id="statoNota"></small></div>
+    </div>
+    <div class="legend reveal"><span class="lg rosso">occupato</span><span class="lg arancio">in cerca</span><span class="lg verde">disponibile</span></div>
+  </div>
+</section>
+
+<!-- ================= 04 PROGETTI ================= -->
+<section id="progetti" class="sec">
+  <div class="wrap">
+    <p class="eyebrow reveal">04 · progetti</p>
+    <h2 class="big reveal">Cose che ho <em>costruito.</em></h2>
+    <div class="projects" id="projects"></div>
+  </div>
+</section>
+
+<!-- ================= 05 CONTATTI ================= -->
+<section id="contatti" class="sec">
+  <div class="wrap center">
+    <p class="eyebrow reveal">05 · contatti</p>
+    <h2 class="huge reveal">Parliamone.</h2>
+    <p class="lead reveal narrow">Per lavoro, progetti, CTF o anche solo per parlare di satelliti e buchi neri: il modo più rapido per raggiungermi è LinkedIn.</p>
+    <div class="contact-btns reveal">
+      <a class="btn big-btn" id="lnkLinkedin" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.3 21 14.7V21h-4v-5.6c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.15 1.46-2.15 2.96V21H9z"/></svg>Scrivimi su LinkedIn</a>
+      <div class="gh" id="ghLinks"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 LABORATORI ================= -->
+<section id="lab" class="sec">
+  <div class="wrap">
+    <p class="eyebrow reveal">06 · laboratori</p>
+    <h2 class="big reveal">Niente effetti speciali.<br><em>Matematica vera.</em></h2>
+    <p class="lead reveal narrow">Ogni laboratorio calcola davvero quello che vedi, mentre lo guardi: fisica quantistica, crittografia, caos.</p>
+
+    <!-- Bloch -->
+    <article class="lab" id="labBloch">
+      <div class="lab-head reveal"><span class="num">L1</span><div><h3>Il qubit</h3><p>Un bit vale 0 o 1. Un qubit è un punto su una sfera: finché non lo misuri è una <em>sovrapposizione</em>. Applica le porte logiche quantistiche e guarda dove va lo stato. Trascina per ruotare la sfera.</p></div></div>
+      <div class="lab-grid">
+        <div class="stage reveal"><canvas id="blochCanvas"></canvas><span class="tag" id="blochTag">|0⟩</span></div>
+        <div class="panel reveal">
+          <div class="gates" id="gates">
+            <button data-g="H">H</button><button data-g="X">X</button><button data-g="Y">Y</button><button data-g="Z">Z</button><button data-g="S">S</button><button data-g="T">T</button>
+          </div>
+          <div class="eq" id="blochEq"></div>
+          <div class="probs"><div><span>P(0)</span><i><b id="p0bar"></b></i><em id="p0">100%</em></div><div><span>P(1)</span><i><b id="p1bar"></b></i><em id="p1">0%</em></div></div>
+          <div class="row"><button class="btn" id="blochMeasure">Misura ×100</button><button class="btn ghost" id="blochReset">↺ |0⟩</button></div>
+          <p class="mono-out" id="blochOut">Prova: H, poi misura. Metà 0 e metà 1. Poi H di nuovo, senza misurare.</p>
+          <details class="more"><summary>Cosa sta succedendo</summary><p>Lo stato è <span data-tex="|\psi\rangle=\cos\frac{\theta}{2}|0\rangle+e^{i\varphi}\sin\frac{\theta}{2}|1\rangle"></span>. Ogni porta è una matrice unitaria 2×2, cioè una rotazione della sfera: X ruota di 180° attorno all’asse x, H scambia l’asse z con l’asse x. Misurando ottieni 0 con probabilità cos²(θ/2), e lo stato collassa. Due porte H di seguito si annullano: è l’<b>interferenza</b>, l’ingrediente di ogni algoritmo quantistico.</p></details>
+        </div>
+      </div>
+    </article>
+
+    <!-- Grover -->
+    <article class="lab" id="labGrover">
+      <div class="lab-head reveal"><span class="num">L2</span><div><h3>L’algoritmo di Grover</h3><p>Cercare un elemento in un elenco disordinato di N richiede in media N/2 tentativi. Un computer quantistico ne usa circa <em>√N</em>. Scegli il segreto toccando una barra, poi alterna oracolo e diffusione.</p></div></div>
+      <div class="lab-grid">
+        <div class="stage reveal"><canvas id="groverCanvas"></canvas><span class="tag" id="groverTag">sovrapposizione uniforme</span></div>
+        <div class="panel reveal">
+          <label class="ctl">Qubit <output id="grNOut">5 qubit · N = 32</output><input type="range" id="grN" min="2" max="7" step="1" value="5"></label>
+          <div class="row"><button class="btn" id="grOracle">1 · Oracolo</button><button class="btn" id="grDiff">2 · Diffusione</button></div>
+          <div class="row"><button class="btn ghost" id="grStep">Iterazione completa</button><button class="btn ghost" id="grMeasure">Misura</button><button class="btn ghost" id="grReset">↺</button></div>
+          <div class="readout"><div><span>iterazioni</span><b id="grIt">0</b></div><div><span>ottimo ≈ π/4·√N</span><b id="grOpt">4</b></div><div><span>P(segreto)</span><b id="grP">3,1%</b></div></div>
+          <p class="mono-out" id="grOut">Il segreto è nascosto. Una ricerca classica servirebbe in media 16 tentativi.</p>
+          <details class="more"><summary>Cosa sta succedendo</summary><p>L’oracolo cambia il segno all’ampiezza del segreto: <span data-tex="|x\rangle\mapsto(-1)^{f(x)}|x\rangle"></span>. La diffusione riflette tutte le ampiezze attorno alla loro media (la linea tratteggiata): <span data-tex="\hat U_s=2|s\rangle\langle s|-\mathbb 1"></span>. A ogni giro l’ampiezza del segreto cresce. Attenzione: se esageri con le iterazioni, torna a scendere. Per la crittografia significa che una chiave a 128 bit offre solo 64 bit di sicurezza contro un computer quantistico: per questo si raddoppiano le chiavi simmetriche (AES-256).</p></details>
+        </div>
+      </div>
+    </article>
+
+    <!-- BB84 -->
+    <article class="lab" id="labBB84">
+      <div class="lab-head reveal"><span class="num">L3</span><div><h3>BB84: una chiave che non si può spiare</h3><p>Alice manda fotoni polarizzati a Bob. Se qualcuno li intercetta, la fisica lo tradisce: misurare un fotone lo cambia. Accendi Eve e guarda gli errori salire.</p></div></div>
+      <div class="lab-grid">
+        <div class="stage reveal tall"><canvas id="bbCanvas"></canvas><span class="tag" id="bbTag">canale quantistico</span></div>
+        <div class="panel reveal">
+          <div class="seg" id="bbEve"><button data-e="0" class="on">Canale pulito</button><button data-e="1">Eve intercetta</button></div>
+          <label class="ctl">Fotoni <output id="bbNOut">256</output><input type="range" id="bbN" min="32" max="1024" step="32" value="256"></label>
+          <div class="row"><button class="btn" id="bbSend">Invia i fotoni</button></div>
+          <div class="readout"><div><span>basi uguali</span><b id="bbSift">—</b></div><div><span>errori (QBER)</span><b id="bbQ">—</b></div><div><span>chiave</span><b id="bbKey">—</b></div></div>
+          <p class="mono-out" id="bbOut">Premi «Invia i fotoni».</p>
+          <details class="more"><summary>Cosa sta succedendo</summary><p>Alice sceglie a caso un bit e una base: + (0° / 90°) o × (45° / 135°). Bob misura in una base a caso. Quando le basi coincidono (circa metà delle volte) i bit sono uguali: quelli formano la chiave. Eve non sa la base giusta: la indovina solo metà delle volte e, quando sbaglia, rovina il fotone. Risultato: circa il <b>25%</b> di errori sui bit confrontati. Alice e Bob ne confrontano una parte in pubblico: se l’errore supera l’11% circa, buttano la chiave. Bennett e Brassard, 1984.</p></details>
+        </div>
+      </div>
+    </article>
+
+    <!-- Lorenz -->
+    <article class="lab" id="labLorenz">
+      <div class="lab-head reveal"><span class="num">L4</span><div><h3>Il caos deterministico</h3><p>Tre equazioni semplicissime, nessun caso. Due traiettorie partono a <em>un miliardesimo</em> di distanza. Dopo pochi secondi non hanno più niente in comune. Trascina per ruotare.</p></div></div>
+      <div class="lab-grid">
+        <div class="stage reveal"><canvas id="lzCanvas"></canvas><span class="tag" id="lzTag">distanza: 1e-9</span></div>
+        <div class="panel reveal">
+          <div class="eq" data-tex="\dot x=\sigma(y-x)\quad \dot y=x(\rho-z)-y\quad \dot z=xy-\beta z"></div>
+          <label class="ctl">ρ <output id="lzROut">28</output><input type="range" id="lzR" min="10" max="60" step="0.5" value="28"></label>
+          <label class="ctl">σ <output id="lzSOut">10</output><input type="range" id="lzS" min="2" max="20" step="0.5" value="10"></label>
+          <div class="row"><button class="btn" id="lzReset">↺ Riparti</button><button class="btn ghost" id="lzEps">Distanza iniziale: 1e-9</button></div>
+          <canvas id="lzPlot" class="plot"></canvas>
+          <details class="more"><summary>Cosa sta succedendo</summary><p>Edward Lorenz, 1963: un modello semplificato della convezione nell’atmosfera. La distanza tra le due traiettorie cresce in media come <span data-tex="\delta(t)\approx\delta_0\,e^{\lambda t}"></span> con <span data-tex="\lambda\approx 0{,}9"></span> (grafico in basso, in scala logaritmica: una retta). Ogni volta che la distanza si moltiplica per 10 servono circa 2,5 unità di tempo, qualunque sia la precisione iniziale. Per questo le previsioni meteo non vanno oltre qualche settimana. Sotto ρ ≈ 24,74 il caos sparisce: provalo.</p></details>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= 07 QUARTA DIMENSIONE ================= -->
+<section id="quarta">
+  <div class="q-sticky">
+    <canvas id="tesCanvas"></canvas>
+    <div class="q-text" id="qText">
+      <p class="q-l" data-a="0.0" data-b="0.17"><span class="eyebrow">07 · la quarta dimensione</span>Un punto. Una linea. Un quadrato. Un cubo.</p>
+      <p class="q-l" data-a="0.16" data-b="0.33">Un cubo ha 8 vertici. Questo ne ha <em>16</em>.<br>È un ipercubo: un cubo in quattro dimensioni.</p>
+      <p class="q-l" data-a="0.32" data-b="0.48">Non sta deformandosi. Sta <em>ruotando</em><br>in un piano che nel nostro spazio non esiste.</p>
+      <p class="q-l" data-a="0.47" data-b="0.62">Quello che vedi è la sua ombra in tre dimensioni.<br>Esattamente come un cubo disegnato su un foglio.</p>
+    </div>
+    <div class="q-ui" id="qUi">
+      <div class="q-hint" id="qHint">sei dentro · trascina per girarti attorno</div>
+      <div class="seg small" id="qPlane"><button data-p="xw" class="on">XW</button><button data-p="yw">YW</button><button data-p="zw">ZW</button><button data-p="xy">XY</button></div>
+      <label class="ctl mini">profondità <input type="range" id="qDepth" min="0" max="1" step="0.001" value="0.15"></label>
+      <button class="btn ghost gyro-btn" hidden>◎ usa il giroscopio</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div><p class="foot-name">Vincenzo Cotugno</p><p class="foot-sub">Oblivion0x9 · cybersecurity · astrofisica · aerospazio</p></div>
+      <div class="foot-links" id="footLinks"></div>
+    </div>
+    <div class="foot-bot"><span>© 2026 Vincenzo Cotugno</span><button id="againBtn" class="quiet">↺ cadi di nuovo</button><span>Napoli · 40,85° N 14,27° E</span></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/bhshader.glsl.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/eqbg.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/bloch.js"></script>
+<script src="js/grover.js"></script>
+<script src="js/bb84.js"></script>
+<script src="js/lorenz.js"></script>
+<script src="js/tesseract.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

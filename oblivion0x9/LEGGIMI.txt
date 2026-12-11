@@ -1,0 +1,14 @@
+OBLIVION0x9 — portfolio di Vincenzo Cotugno
+
+COSA MODIFICARE: solo il file  js/config.js
+- stato: 'rosso' / 'verde' / 'arancio'  (e i testi di ogni stato)
+- link dei progetti: sostituisci '#' con l'indirizzo del sito e del codice
+  (finché resta '#' il bottone appare spento con "in arrivo")
+- titoli, descrizioni, tag e immagini dei progetti (le immagini stanno in img/)
+
+METTERLO ONLINE (gratis):
+1. Vai su https://app.netlify.com/drop
+2. Trascina dentro la cartella "oblivion0x9"
+3. Ottieni un link pubblico. Il giroscopio sul telefono funziona solo così, online.
+
+Serve internet: librerie e font arrivano da cdn.jsdelivr.net.
