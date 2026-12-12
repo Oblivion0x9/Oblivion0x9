@@ -1,0 +1,17 @@
+OVERFLOW — Oblivion0x9
+
+COSA MODIFICARE: solo il file  js/config.js
+- stato: 'rosso' / 'verde' / 'arancio'  (e i testi di ogni stato)
+- link dei progetti: sostituisci '#' con l'indirizzo del sito e del codice
+  (finché resta '#' il bottone appare spento con "in arrivo")
+
+METTERLO ONLINE (gratis):
+1. Vai su https://app.netlify.com/drop
+2. Trascina dentro la cartella "overflow"
+3. Ottieni un link pubblico.
+
+Serve internet: librerie (GSAP, Lenis) e font arrivano da cdn.jsdelivr.net.
+
+NOTA: tutto il sito è una SIMULAZIONE a scopo didattico. Nessun exploit
+reale, nessun sistema viene toccato. Le tecniche vanno usate solo su
+sistemi tuoi o autorizzati.

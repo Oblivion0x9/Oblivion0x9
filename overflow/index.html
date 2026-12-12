@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>OVERFLOW · dalla memoria al controllo</title>
+<meta name="description" content="OVERFLOW: come funziona un attacco informatico dal basso. Puntatori, stack, buffer overflow, exploit, reverse shell e SQL injection, spiegati e simulati nel browser, con le difese.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='4' y='23' font-family='monospace' font-size='20' fill='%2340ff9e'%3E%26gt;_%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.19/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.19/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/700.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="locked">
+
+<!-- ================= SOGLIA ================= -->
+<div class="gate" id="gate">
+  <div class="gate-term">
+    <p class="gate-line"><span class="gp">oblivion0x9@abyss</span>:<span class="bp">~</span>$ ./overflow <span class="cursor">█</span></p>
+    <p class="gate-k">// avviso: tutto qui è simulato. nessun sistema reale viene toccato.</p>
+  </div>
+  <h1 class="gate-t">OVERFLOW</h1>
+  <p class="gate-s">Ogni sistema sembra solido.<br>Poi scrivi <em>un byte di troppo.</em></p>
+  <button class="enter" id="enterBtn">&gt; esegui</button>
+  <p class="gate-h">un percorso dal basso: dalla memoria al controllo, e ritorno alla difesa</p>
+</div>
+<div id="scanlines" aria-hidden="true"></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <a href="#dump" class="brand" data-go="#dump">&gt;_ OVERFLOW</a>
+  <nav class="nav-links">
+    <a href="#pointers" data-go="#pointers">memoria</a>
+    <a href="#stack" data-go="#stack">stack</a>
+    <a href="#overflow" data-go="#overflow">overflow</a>
+    <a href="#revshell" data-go="#revshell">shell</a>
+    <a href="#sqli" data-go="#sqli">sqli</a>
+    <a href="#progetti" data-go="#progetti">progetti</a>
+  </nav>
+  <span class="nav-stato" id="navStato"><i></i><b></b></span>
+</header>
+
+<main>
+
+<!-- ================= 0 · DUMP / SEGFAULT ================= -->
+<section id="dump">
+  <div class="dump-stage">
+    <canvas id="dumpCanvas"></canvas>
+    <div class="dump-say" id="dumpSay"></div>
+    <div class="segfault" id="segfault"><span>Segmentation fault</span><small>(core dumped)</small></div>
+    <div class="scroll-cue" id="cue">scorri<i></i></div>
+  </div>
+</section>
+
+<!-- ================= 1 · PUNTATORI ================= -->
+<section id="pointers" class="sec" data-dot="01 · memoria">
+  <div class="wrap">
+    <p class="eyebrow reveal">01 · la memoria</p>
+    <h2 class="h reveal">OGNI COSA HA UN <span class="atk">INDIRIZZO</span></h2>
+    <p class="lead reveal">Un programma non vede «variabili»: vede celle di memoria numerate. Un <b>puntatore</b> è solo una variabile che contiene l’indirizzo di un’altra. Capire questo è capire metà della sicurezza: quasi tutti gli attacchi nascono da un indirizzo usato male.</p>
+    <div class="lab reveal">
+      <div class="lab-code">
+        <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">pointers.c</span><span class="lang">C</span></div>
+        <pre class="code" id="ptrCode"></pre>
+        <div class="code-ctrl">
+          <button class="btn" id="ptrStep">&gt; passo successivo</button>
+          <button class="btn ghost" id="ptrReset">↺ riavvia</button>
+          <span class="step-tag" id="ptrTag">riga 1 di —</span>
+        </div>
+      </div>
+      <div class="lab-view">
+        <canvas id="ptrCanvas"></canvas>
+        <p class="view-note" id="ptrNote">La memoria qui è semplificata: ogni cella è un byte con il suo indirizzo esadecimale.</p>
+      </div>
+    </div>
+    <div class="split reveal">
+      <div class="card atk-card">
+        <span class="k">C++ · il pericolo</span>
+        <h3>Use-after-free</h3>
+        <p>Liberi la memoria con <code>delete</code>, ma tieni ancora il vecchio puntatore. Quel «puntatore penzolante» ora indica memoria che non è più tua. Se il programma la rialloca, scrivere lì corrompe altri dati, e un attaccante può piazzarci quello che vuole.</p>
+      </div>
+      <div class="card def-card">
+        <span class="k">la difesa</span>
+        <h3>Azzera dopo delete</h3>
+        <p>Dopo <code>delete p;</code> fai <code>p = nullptr;</code>. In C++ moderno usa <code>std::unique_ptr</code> e <code>std::shared_ptr</code>: la memoria si libera da sola quando non serve più, e il puntatore penzolante non nasce proprio.</p>
+      </div>
+    </div>
+    <div class="rule reveal" data-rule="01"><span class="rule-k">REGOLA 01</span><p>Un puntatore vale quanto l’indirizzo che contiene.<br><b>Un indirizzo sbagliato è una porta aperta.</b></p></div>
+  </div>
+</section>
+
+<!-- ================= 2 · STACK E REGISTRI ================= -->
+<section id="stack" class="sec" data-dot="02 · stack">
+  <div class="wrap">
+    <p class="eyebrow reveal">02 · stack e registri</p>
+    <h2 class="h reveal">COME IL CODICE <span class="atk">RICORDA DOVE TORNARE</span></h2>
+    <p class="lead reveal">Quando una funzione ne chiama un’altra, la CPU deve ricordarsi dove riprendere. Salva questo «indirizzo di ritorno» sullo <b>stack</b>, una pila che cresce verso il basso. Guarda il C diventare assembly, e lo stack riempirsi a ogni passo.</p>
+    <div class="lab reveal">
+      <div class="lab-code">
+        <div class="code-split">
+          <div><div class="code-head sm"><span class="fname">main.c</span><span class="lang">C</span></div><pre class="code" id="stkC"></pre></div>
+          <div><div class="code-head sm"><span class="fname">x86-64</span><span class="lang asm">ASM</span></div><pre class="code asm" id="stkAsm"></pre></div>
+        </div>
+        <div class="code-ctrl">
+          <button class="btn" id="stkStep">&gt; esegui istruzione</button>
+          <button class="btn ghost" id="stkReset">↺</button>
+          <span class="step-tag" id="stkTag">pronto</span>
+        </div>
+      </div>
+      <div class="lab-view">
+        <div class="regs" id="regs"></div>
+        <canvas id="stkCanvas"></canvas>
+      </div>
+    </div>
+    <div class="rule reveal" data-rule="02"><span class="rule-k">REGOLA 02</span><p>L’indirizzo di ritorno vive sullo stack, accanto ai tuoi dati.<br><b>Se controlli i dati, puoi arrivare a lui.</b></p></div>
+  </div>
+</section>
+
+<!-- ================= 3 · BUFFER OVERFLOW ================= -->
+<section id="overflow" class="sec" data-dot="03 · overflow">
+  <div class="wrap">
+    <p class="eyebrow reveal">03 · buffer overflow</p>
+    <h2 class="h reveal">UN BYTE <span class="atk">DI TROPPO</span></h2>
+    <p class="lead reveal"><code>strcpy</code> copia finché non trova uno zero, senza controllare quanto spazio c’è. Se l’input è più lungo del buffer, i byte in eccesso continuano a scrivere: oltre il buffer c’è l’RBP salvato, e subito dopo l’indirizzo di ritorno. Riempilo tu e guarda dove salta <b>RIP</b>.</p>
+    <div class="lab reveal">
+      <div class="lab-code">
+        <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">vuln.c</span><span class="lang">C</span></div>
+        <pre class="code" id="bofCode"></pre>
+        <label class="field">input &nbsp;<span class="hint">(prova 20 lettere, poi di più)</span>
+          <input type="text" id="bofInput" value="AAAAAAAA" maxlength="40" spellcheck="false" autocomplete="off">
+        </label>
+        <div class="bytes-row"><span>buffer[16]</span><div class="bytes" id="bofBytes"></div></div>
+        <div class="defenses" id="bofDef">
+          <label><input type="checkbox" id="defCanary"> <b>Stack canary</b><small>un valore sentinella prima dell’indirizzo di ritorno</small></label>
+          <label><input type="checkbox" id="defNX"> <b>NX</b><small>lo stack non è eseguibile</small></label>
+          <label><input type="checkbox" id="defASLR"> <b>ASLR</b><small>gli indirizzi cambiano a ogni avvio</small></label>
+        </div>
+      </div>
+      <div class="lab-view">
+        <canvas id="bofCanvas"></canvas>
+        <p class="verdict" id="bofVerdict">—</p>
+      </div>
+    </div>
+    <div class="rule reveal" data-rule="03"><span class="rule-k">REGOLA 03</span><p>Non fidarti mai della lunghezza di un input.<br><b>Usa <code>strncpy</code>, <code>fgets</code>, e lascia accese canary, NX e ASLR.</b></p></div>
+  </div>
+</section>
+
+<!-- ================= 4 · PAYLOAD / ROP ================= -->
+<section id="payload" class="sec" data-dot="04 · payload">
+  <div class="wrap">
+    <p class="eyebrow reveal">04 · exploit e payload</p>
+    <h2 class="h reveal">COSTRUIRE IL <span class="atk">PROIETTILE</span></h2>
+    <p class="lead reveal">Dirottare RIP è metà del lavoro: dopo bisogna dirgli cosa fare. Il <b>payload</b> è la stringa che invii, pezzo per pezzo. Con lo stack non eseguibile (NX) non puoi iniettare codice tuo: allora riusi pezzi di codice già presenti nel programma. Si chiama <b>ROP</b>.</p>
+    <div class="lab reveal">
+      <div class="lab-view wide">
+        <canvas id="ropCanvas"></canvas>
+        <div class="seg" id="ropMode"><button data-m="inject" class="on">Iniezione classica</button><button data-m="rop">ROP (con NX)</button></div>
+        <p class="view-note" id="ropNote">—</p>
+      </div>
+      <div class="lab-code">
+        <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">exploit.py</span><span class="lang py">PY</span></div>
+        <pre class="code" id="ropCode"></pre>
+        <p class="pl small">Esempio didattico: indirizzi e gadget sono inventati. Serve a mostrare la <em>forma</em> di un payload, non a colpire un bersaglio.</p>
+      </div>
+    </div>
+    <div class="rule reveal" data-rule="04"><span class="rule-k">REGOLA 04</span><p>NX da solo non basta: la ROP riusa il codice che c’è già.<br><b>Servono ASLR forte, canary e controlli del compilatore (RELRO, PIE).</b></p></div>
+  </div>
+</section>
+
+<!-- ================= 5 · REVERSE SHELL ================= -->
+<section id="revshell" class="sec" data-dot="05 · reverse shell">
+  <div class="wrap">
+    <p class="eyebrow reveal">05 · reverse shell</p>
+    <h2 class="h reveal">È LA VITTIMA CHE <span class="atk">TI CHIAMA</span></h2>
+    <p class="lead reveal">Il firewall blocca le connessioni in <em>entrata</em>, ma lascia uscire quelle in <em>uscita</em>: altrimenti nessuno navigherebbe. Allora si ribalta il gioco. È la macchina colpita ad aprire la connessione verso l’attaccante, e da lì gli manda la sua shell.</p>
+    <div class="lab reveal">
+      <div class="lab-view">
+        <canvas id="netCanvas"></canvas>
+        <button class="btn" id="netRun">&gt; avvia la connessione</button>
+      </div>
+      <div class="terminals">
+        <div class="term"><div class="code-head sm"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">attaccante — in ascolto</span></div><pre class="tout" id="termA"></pre></div>
+        <div class="term"><div class="code-head sm"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">vittima — 10.0.0.42</span></div><pre class="tout" id="termB"></pre></div>
+      </div>
+    </div>
+    <div class="code-full reveal">
+      <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">revshell.c — le 4 chiamate che contano</span><span class="lang">C</span></div>
+      <pre class="code" id="revCode"></pre>
+    </div>
+    <div class="split reveal">
+      <div class="card atk-card"><span class="k">perché funziona</span><h3>Il traffico in uscita è fidato</h3><p>Quasi nessuno filtra ciò che <em>esce</em> dalla rete. Una connessione verso la porta 443 sembra normale traffico web. La shell viaggia lì dentro.</p></div>
+      <div class="card def-card"><span class="k">la difesa</span><h3>Filtra anche in uscita</h3><p>Regole di <b>egress filtering</b>, segmentazione della rete e un <b>EDR</b> che nota un processo come <code>bash</code> che apre una connessione di rete: comportamento che un programma onesto non ha.</p></div>
+    </div>
+    <div class="rule reveal" data-rule="05"><span class="rule-k">REGOLA 05</span><p>Un firewall che guarda solo l’entrata è mezzo firewall.<br><b>Controlla cosa esce, non solo cosa entra.</b></p></div>
+  </div>
+</section>
+
+<!-- ================= 6 · SQL INJECTION ================= -->
+<section id="sqli" class="sec" data-dot="06 · sql injection">
+  <div class="wrap">
+    <p class="eyebrow reveal">06 · sql injection</p>
+    <h2 class="h reveal">QUANDO I DATI DIVENTANO <span class="atk">COMANDI</span></h2>
+    <p class="lead reveal">Se costruisci una query incollando dentro quello che l’utente scrive, l’utente può smettere di essere un dato e diventare parte del comando. Scrivi nel login qui sotto e guarda la query cambiare in diretta.</p>
+    <div class="lab reveal">
+      <div class="lab-login">
+        <div class="login-box">
+          <p class="login-t">LOGIN · area riservata</p>
+          <label>utente<input type="text" id="sqlUser" value="admin" spellcheck="false" autocomplete="off"></label>
+          <label>password<input type="text" id="sqlPass" value="" spellcheck="false" autocomplete="off" placeholder="prova:  ' OR '1'='1"></label>
+          <div class="seg" id="sqlMode"><button data-m="vuln" class="on">Codice vulnerabile</button><button data-m="safe">Query parametrizzata</button></div>
+          <div class="chips" id="sqlChips"></div>
+          <button class="btn" id="sqlGo">&gt; accedi</button>
+        </div>
+        <div class="query-box">
+          <span class="qlabel">query eseguita sul database</span>
+          <pre class="code sql" id="sqlQuery"></pre>
+          <p class="verdict" id="sqlVerdict">—</p>
+        </div>
+      </div>
+      <div class="lab-view">
+        <div class="db-head">tabella <b>users</b> (database simulato)</div>
+        <div class="db" id="sqlDb"></div>
+        <p class="view-note" id="sqlNote">Il database vive solo in questa pagina: nessun dato reale.</p>
+      </div>
+    </div>
+    <div class="code-full reveal">
+      <div class="code-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname" id="sqlCodeName">auth.php — vulnerabile</span><span class="lang php">PHP</span></div>
+      <pre class="code" id="sqlCode"></pre>
+    </div>
+    <div class="rule reveal" data-rule="06"><span class="rule-k">REGOLA 06</span><p>Non incollare mai l’input dentro una query.<br><b>Query parametrizzate: i dati restano dati, per sempre.</b></p></div>
+  </div>
+</section>
+
+<!-- ================= 7 · CHI SONO + PROGETTI ================= -->
+<section id="chi" class="sec" data-dot="07 · chi sono">
+  <div class="wrap">
+    <p class="eyebrow reveal">07 · chi c’è dietro</p>
+    <h2 class="h reveal">OBLIVION<span class="atk">0x9</span></h2>
+    <p class="lead reveal">Sono <b>Vincenzo Cotugno</b>, studente di Cybersecurity all’Università Parthenope di Napoli. Mi interessa capire i sistemi fino al byte: dal codice alla memoria, dalla memoria alle istruzioni. Studio C, C++ e Assembly, reti e pentesting, macchine Hack The Box e vulnerabilità, e tengo un occhio sulla crittografia quantistica.</p>
+    <div class="stato reveal" id="statoBox">
+      <span class="pulse"><i></i></span>
+      <div><b id="statoTxt">—</b><small id="statoNota"></small></div>
+    </div>
+    <div class="legend reveal"><span class="lg rosso">occupato</span><span class="lg arancio">in cerca</span><span class="lg verde">disponibile</span></div>
+  </div>
+</section>
+
+<section id="progetti" class="sec" data-dot="08 · progetti">
+  <div class="wrap">
+    <p class="eyebrow reveal">08 · progetti</p>
+    <h2 class="h reveal">COSE CHE HO <span class="atk">COSTRUITO</span></h2>
+    <div class="projects" id="projects"></div>
+  </div>
+</section>
+
+<!-- ================= CONTATTI ================= -->
+<section id="contatti" class="sec">
+  <div class="wrap center">
+    <p class="eyebrow reveal">09 · contatti</p>
+    <h2 class="h reveal">&gt; PARLIAMONE<span class="cursor">█</span></h2>
+    <p class="lead narrow reveal">Per lavoro, CTF, progetti o anche solo per parlare di exploit e di spazio. Il modo più rapido è LinkedIn.</p>
+    <div class="contact-btns reveal">
+      <a class="btn big" id="lnkLinkedin" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.3 21 14.7V21h-4v-5.6c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.15 1.46-2.15 2.96V21H9z"/></svg>LinkedIn</a>
+      <div class="gh" id="ghLinks"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top"><p class="foot-t">&gt;_ OVERFLOW</p><p class="foot-s">di <b>Oblivion0x9</b> · tutto simulato nel browser · a scopo didattico</p></div>
+    <p class="foot-note">Le tecniche mostrate qui vanno usate solo su sistemi di tua proprietà o per cui hai un’autorizzazione scritta. Studiare come funziona un attacco è il primo passo per difendersi.</p>
+    <div class="foot-bot"><span>© 2026 Vincenzo Cotugno</span><button class="quiet" id="topBtn">↑ torna su</button><span>Napoli</span></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/highlight.js"></script>
+<script src="js/dump.js"></script>
+<script src="js/pointers.js"></script>
+<script src="js/stack.js"></script>
+<script src="js/overflow.js"></script>
+<script src="js/payload.js"></script>
+<script src="js/revshell.js"></script>
+<script src="js/sqli.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
